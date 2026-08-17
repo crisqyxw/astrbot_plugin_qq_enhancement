@@ -1,3 +1,5 @@
+**本项目使用 GLM 5.2 开发，DeepSeek V4 Pro 审核，为 Vibe Coding 产物。**
+
 # QQ 官方适配器增强
 
 AstrBot 插件，用于补全内置 `qq_official` / `qq_official_webhook` 适配器发送消息时的两个缺陷：
