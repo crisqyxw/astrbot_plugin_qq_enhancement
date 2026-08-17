@@ -1,0 +1,45 @@
+{
+  "enable_at": {
+    "description": "启用 @ 发送增强",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，消息链中的 At/AtAll 组件会被渲染为官方 @ 标签（群聊/单聊使用 <qqbot-at-user>，频道使用原生 <@id> 格式），配合 Markdown 模式发送为真正的蓝色 @。"
+  },
+  "enable_quote": {
+    "description": "启用引用回复增强",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，消息链中的 Reply 组件会被转换为 QQ 官方 message_reference 参数，以普通文本模式发送为真正的引用回复。需在 AstrBot 配置中开启「回复时引用」。"
+  },
+  "quote_and_at": {
+    "description": "引用与 @ 同时存在时的策略",
+    "type": "string",
+    "default": "prefer_quote",
+    "options": ["prefer_quote", "prefer_at"],
+    "hint": "prefer_quote：保留引用并忽略 @（默认，实测最稳，Markdown+引用会导致 QQ 客户端正文重复）；prefer_at：保留 @ 并忽略引用。"
+  },
+  "force_markdown_when_at": {
+    "description": "含 @ 时强制放开 Markdown",
+    "type": "bool",
+    "default": true,
+    "hint": "消息链包含 @ 且被强制为纯文本发送时，放开为平台默认（Markdown）模式。普通文本中的 @ 标签不会被 QQ 解析。"
+  },
+  "streaming_fallback": {
+    "description": "群聊/频道流式输出降级",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，群聊/频道的流式输出会降级为「生成完成后一次性普通发送」，从而支持 @ 与引用（框架流式输出会跳过结果装饰阶段）。私聊 C2C 不受影响，仍走原生流式。"
+  },
+  "streaming_restore_headers": {
+    "description": "流式降级时补回 @ / 引用头部",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，流式降级发送会按 AstrBot「回复时引用 / 回复时 @」配置补回因流式而被跳过的头部组件。"
+  },
+  "debug_log": {
+    "description": "输出调试日志",
+    "type": "bool",
+    "default": false,
+    "hint": "开启后输出增强发送的调试信息，用于排查问题。"
+  }
+}
