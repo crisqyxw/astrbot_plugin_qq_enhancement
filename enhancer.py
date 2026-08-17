@@ -140,6 +140,27 @@ def detect_scene(event: AstrMessageEvent) -> str | None:
     return None
 
 
+def strip_removed_components(chain: list, removed_types) -> list:
+    """移除指定类型组件，并在移除 At 时清理框架插入的前导换行。
+
+    框架 ResultDecorateStage 在插入 At 后会给紧随的 Plain 加上 "\n" 前缀；
+    当 At 被移除（如 prefer_quote 策略保留引用丢弃 @）时，需要一并剥掉该换行，
+    否则正文前会残留一个空行。
+    """
+    result: list = []
+    strip_newline = False
+    for comp in chain:
+        if isinstance(comp, removed_types):
+            if isinstance(comp, At):
+                strip_newline = True
+            continue
+        if strip_newline and isinstance(comp, Plain):
+            comp = Plain(text=comp.text.lstrip("\n"))
+            strip_newline = False
+        result.append(comp)
+    return result
+
+
 class QQOfficialSendEnhancer:
     """qq_official 事件 send/send_streaming 的实例级包装器。"""
 
@@ -256,12 +277,11 @@ class QQOfficialSendEnhancer:
 
         if has_reply or has_at:
             # 两者均不可用 → 剥离后走原始发送
-            chain = [
-                comp
-                for comp in chain
-                if not isinstance(comp, (Reply, At))
-            ]
-            await original_send(message.derive(chain))
+            await original_send(
+                message.derive(
+                    strip_removed_components(chain, (Reply, At))
+                )
+            )
             return
 
         await original_send(message)
@@ -317,7 +337,7 @@ class QQOfficialSendEnhancer:
         """
         reply_comp = next(comp for comp in chain if isinstance(comp, Reply))
         reference_id = resolve_reference_id(event, getattr(reply_comp, "id", None))
-        kept = [comp for comp in chain if not isinstance(comp, (Reply, At))]
+        kept = strip_removed_components(chain, (Reply, At))
 
         if not reference_id:
             logger.warning(
